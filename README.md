@@ -3,7 +3,7 @@
 Site vitrine de l'agence Reflekt (Célestin et Victor) : création de sites internet, visibilité Google et suivi mensuel.
 Site statique en HTML, CSS et JavaScript, sans outil de construction : les fichiers se déposent tels quels chez l'hébergeur.
 
-Version du 12/11/2026 (v64).
+Version du 22/11/2026 (v65).
 
 ## Contenu du dossier
 
@@ -11,6 +11,7 @@ Version du 12/11/2026 (v64).
 |---|---|
 | `index.html` | Page d'accueil |
 | `expertise/`, `offres/`, `suivi/`, `equipe/`, `labo/`, `questions/` | Les pages du site (chacune contient son `index.html`) |
+| `conseils/` | Les articles de conseils (un dossier par article) |
 | `mentions-legales/`, `confidentialite/` | Pages légales (non indexées par Google) |
 | `404.html` | Page affichée quand une adresse n'existe pas |
 | `assets/site.css` | Le design de tout le site |
