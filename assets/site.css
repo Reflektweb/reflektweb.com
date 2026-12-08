@@ -555,3 +555,9 @@ html{scroll-behavior:auto}
 .nav-links>a.current{opacity:.4}
 [hidden]{display:none!important}
 img{max-width:100%}
+} /* fin du bloc @media(max-width:700px) resté ouvert */
+
+/* Grand titre : la recherche visée en petite ligne au-dessus du slogan (même rendu que l'ancien sur-titre) */
+h1.h1-k{margin-top:0}
+.h1-kicker{margin:0 0 30px;line-height:1.4;letter-spacing:.16em;color:var(--ink)}
+.inner-hero .h1-kicker,.follow-hero .h1-kicker{justify-content:center}
