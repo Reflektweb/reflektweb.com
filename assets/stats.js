@@ -1,0 +1,28 @@
+/* Mesure d'audience Matomo — hébergée sur reflektweb.com, sans cookie (exemption CNIL)
+   Suit les pages vues et 4 actions de contact : diagnostic, formulaire, téléphone, e-mail. */
+var _paq = window._paq = window._paq || [];
+_paq.push(['disableCookies']);
+_paq.push(['trackPageView']);
+_paq.push(['enableLinkTracking']);
+(function() {
+  var u = 'https://reflektweb.com/matomo/';
+  _paq.push(['setTrackerUrl', u + 'matomo.php']);
+  _paq.push(['setSiteId', '1']);
+  var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+  g.async = true; g.src = u + 'matomo.js'; s.parentNode.insertBefore(g, s);
+})();
+
+/* Clics sur les boutons de contact */
+document.addEventListener('click', function(e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  var href = a.getAttribute('href') || '';
+  if (href.indexOf('offre=diagnostic') !== -1) {
+    var m = href.match(/depuis=([a-z-]+)/);
+    _paq.push(['trackEvent', 'Contact', 'Clic diagnostic gratuit', m ? m[1] : 'inconnu']);
+  } else if (href.indexOf('tel:') === 0) {
+    _paq.push(['trackEvent', 'Contact', 'Clic téléphone']);
+  } else if (href.indexOf('mailto:') === 0) {
+    _paq.push(['trackEvent', 'Contact', 'Clic e-mail']);
+  }
+}, true);

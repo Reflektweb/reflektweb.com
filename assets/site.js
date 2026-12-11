@@ -104,6 +104,7 @@
             showFormError(res && res.code === 'email_invalide' ? "Votre adresse e-mail semble incorrecte. Pouvez-vous la vérifier ?" : fallback);
             return;
           }
+          if (window._paq) window._paq.push(['trackEvent', 'Contact', 'Formulaire envoyé', o ? o.label : 'Sans offre']);
           document.getElementById('contactFormWrap').innerHTML = '<div class="success"><span>&#10003;</span><h3>Merci, votre message est parti.</h3><p>' + (o ? 'Votre demande concerne l’offre <b>' + o.label + '</b>. ' : '') + 'Nous revenons vers vous rapidement avec un regard concret sur votre projet.</p><button id="resetForm">Envoyer une autre demande</button></div>';
         })
         .catch(function(){ btn.disabled = false; btn.innerHTML = label; showFormError(fallback); });

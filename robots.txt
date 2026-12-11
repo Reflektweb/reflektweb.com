@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /matomo/
 
 Sitemap: https://reflektweb.com/sitemap.xml
