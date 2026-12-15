@@ -137,6 +137,20 @@
     var SITE_ID = 'reflektweb.com';
     var formLoadedAt = Date.now();
     var formError = document.getElementById('formError');
+    // Formulaire commencé / abandonné (Matomo) : on ne mesure que le nom du dernier champ touché, jamais ce qui est écrit
+    var formStarted = false, formSent = false, formAbandonSent = false, lastField = '';
+    form.addEventListener('focusin', function(e){
+      var n = e.target && e.target.name; if (!n || n === 'website') return;
+      lastField = n;
+      if (!formStarted) { formStarted = true; if (window._paq) window._paq.push(['trackEvent', 'Formulaire', 'Commencé', CURRENT]); }
+    });
+    function formAbandon(){
+      if (!formStarted || formSent || formAbandonSent || !window._paq) return;
+      formAbandonSent = true;
+      window._paq.push(['trackEvent', 'Formulaire', 'Abandonné', 'dernier champ : ' + (lastField || 'inconnu')]);
+    }
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') formAbandon(); });
+    window.addEventListener('pagehide', formAbandon);
     function showFormError(msg){ formError.textContent = msg; formError.hidden = false; }
     form.addEventListener('submit', function(e){
       e.preventDefault();
@@ -160,6 +174,7 @@
             showFormError(res && res.code === 'email_invalide' ? "Votre adresse e-mail semble incorrecte. Pouvez-vous la vérifier ?" : fallback);
             return;
           }
+          formSent = true;
           if (window._paq) window._paq.push(['trackEvent', 'Contact', 'Formulaire envoyé', o ? o.label : 'Sans offre']);
           document.getElementById('contactFormWrap').innerHTML = '<div class="success"><span>&#10003;</span><h3>Merci, votre message est parti.</h3><p>' + (o ? 'Votre demande concerne l’offre <b>' + o.label + '</b>. ' : '') + 'Nous revenons vers vous rapidement avec un regard concret sur votre projet.</p><button id="resetForm">Envoyer une autre demande</button></div>';
         })
