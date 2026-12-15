@@ -20,6 +20,12 @@ RewriteRule ^(.*)$ https://reflektweb.com/$1 [R=301,L]
 RewriteCond %{HTTP_HOST} ^www\.reflektweb\.com$ [NC]
 RewriteRule ^(.*)$ https://reflektweb.com/$1 [R=301,L]
 
+# Liens courts par canal : Matomo sait d'où vient le visiteur (étiquette par canal, jamais par personne)
+RewriteRule ^agence/?$ /?mtm_campaign=campagne-mail&mtm_source=email&mtm_medium=email [R=302,L]
+RewriteRule ^insta/?$ /?mtm_campaign=instagram&mtm_source=instagram&mtm_medium=reseau-social [R=302,L]
+RewriteRule ^carte/?$ /?mtm_campaign=carte-de-visite&mtm_source=carte&mtm_medium=hors-ligne [R=302,L]
+RewriteRule ^linkedin/?$ /?mtm_campaign=linkedin&mtm_source=linkedin&mtm_medium=reseau-social [R=302,L]
+
 # Fichiers privés jamais servis
 <FilesMatch "^(README\.md|\.gitignore)$">
   Require all denied
