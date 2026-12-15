@@ -7,8 +7,8 @@
   window.addEventListener('hashchange', function(){ var k = location.hash.replace('#',''); if (URLS[k] && k !== 'accueil' && k !== CURRENT) location.href = URLS[k]; });
 
   var menuBtn = document.getElementById('menuBtn'), navLinks = document.getElementById('navLinks');
-  function closeMenu(){ navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }
-  menuBtn.addEventListener('click', function(){ var open = navLinks.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+  function closeMenu(){ navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); document.body.classList.remove('menu-open'); }
+  menuBtn.addEventListener('click', function(){ var open = navLinks.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); document.body.classList.toggle('menu-open', open); });
   navLinks.addEventListener('click', function(e){ if (e.target.closest('a')) closeMenu(); });
 
   // Liens vers une section de la même page : défilement doux
@@ -29,7 +29,7 @@
       note: 'Vous demandez un <b>diagnostic gratuit de votre visibilité</b> : nous comparons votre présence sur Google à celle de vos concurrents, sans engagement.',
       placeholder: 'Votre métier, votre ville et l\u2019adresse de votre site si vous en avez un.'}
   };
-  var PAGE_NAMES = {accueil: "l'accueil", expertise: 'la page Expertise', offres: 'la page Offres', suivi: 'la page Suivi', equipe: "la page L'équipe", labo: 'la page Labo', questions: 'la page Questions'};
+  var PAGE_NAMES = {accueil: "l'accueil", expertise: 'la page Expertise', offres: 'la page Offres', suivi: 'la page Suivi', equipe: "la page L'équipe", labo: 'la page Labo', questions: 'la page Questions', conseils: 'un article conseil'};
   function pickOffer(key, page){
     var o = OFFERS[key]; if (!o) return;
     var sel = document.getElementById('offerSelect'); if (!sel) return;
@@ -52,12 +52,68 @@
     history.replaceState(null, '', '/' + location.hash);
     var c = document.getElementById('contact'); if (c) setTimeout(function(){ c.scrollIntoView({block:'start'}); }, 60);
   }
+  // « Être rappelé » : formulaire pré-rempli, téléphone en premier
+  if (qs.get('demande') === 'rappel' && document.getElementById('contactForm')) {
+    var cf = document.getElementById('contactForm');
+    var needSel = cf.querySelector('select[name="need"]');
+    var RAPPEL = 'Être rappelé par téléphone';
+    if (needSel) {
+      if (![].some.call(needSel.options, function(o){ return o.value === RAPPEL; })) {
+        var opt = document.createElement('option'); opt.textContent = RAPPEL; opt.value = RAPPEL;
+        needSel.insertBefore(opt, needSel.options[1] || null);
+      }
+      needSel.value = RAPPEL;
+    }
+    var phoneLabel = cf.querySelector('input[name="phone"]').closest('label');
+    var firstLabel = cf.querySelector('label');
+    if (phoneLabel && firstLabel && phoneLabel !== firstLabel) cf.insertBefore(phoneLabel, firstLabel);
+    var msgEl = cf.querySelector('textarea[name="message"]');
+    if (msgEl && !msgEl.value) { msgEl.value = 'Merci de me rappeler au sujet de mon projet.'; msgEl.placeholder = 'Le meilleur moment pour vous appeler, et votre projet en une phrase.'; }
+    document.getElementById('offerSource').value = 'rappel';
+    var depuis = qs.get('depuis') || 'accueil';
+    document.getElementById('offerClickedPage').value = depuis;
+    var noteR = document.getElementById('offerPicked');
+    noteR.innerHTML = 'Vous demandez à <b>être rappelé</b>' + (PAGE_NAMES[depuis] ? ' depuis ' + PAGE_NAMES[depuis] : '') + ' : laissez votre numéro, nous vous rappelons rapidement.';
+    noteR.hidden = false;
+    history.replaceState(null, '', '/' + location.hash);
+    var cR = document.getElementById('contact');
+    setTimeout(function(){
+      if (cR) cR.scrollIntoView({block:'start'});
+      var ph = cf.querySelector('input[name="phone"]'); if (ph) { try { ph.focus({preventScroll:true}); } catch(err) { ph.focus(); } }
+    }, 80);
+  }
+
   document.addEventListener('change', function(e){
     if (!e.target || e.target.id !== 'offerSelect') return;
     var clicked = document.getElementById('offerClicked').value, v = e.target.value;
     document.getElementById('offerSource').value = !v ? 'aucune' : (v === clicked ? 'clic-offre' : 'formulaire');
     e.target.classList.remove('just-filled');
   });
+
+  // Barre « Appeler / Être rappelé » en bas de l'écran sur téléphone
+  (function(){
+    if (['mentions', 'confidentialite', 'erreur'].indexOf(CURRENT) !== -1) return;
+    var PHONE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>';
+    var BACK_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 15.5a11.4 11.4 0 0 1-3.6-.57 1 1 0 0 0-1 .25l-2.2 2.2a15.2 15.2 0 0 1-6.6-6.6l2.2-2.2a1 1 0 0 0 .25-1A11.4 11.4 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1zM14 3v2h3.6l-5.3 5.3 1.4 1.4L19 6.4V10h2V3z" fill="currentColor"/></svg>';
+    var bar = document.createElement('nav');
+    bar.className = 'callbar';
+    bar.setAttribute('aria-label', 'Nous contacter');
+    bar.innerHTML = '<a class="cb-call" href="tel:+33695242398" data-contact="appel" data-where="barre">' + PHONE_ICO + 'Appeler</a>' +
+      '<a class="cb-recall" href="/?demande=rappel&amp;depuis=' + CURRENT + '#contact" data-contact="rappel" data-where="barre">' + BACK_ICO + 'Être rappelé</a>';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-callbar');
+    // Masquée quand le formulaire de contact est déjà à l'écran (pas de doublon)
+    // (formulaire de l'accueil, ou blocs « Appeler / Être rappelé » des pages Offres et Équipe)
+    var zones = document.querySelectorAll('#contact, .quick-contact, .team-cta');
+    if (zones.length && 'IntersectionObserver' in window) {
+      var visible = new Set();
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){ if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); });
+        document.body.classList.toggle('callbar-hidden', visible.size > 0);
+      }, {threshold: 0.15});
+      [].forEach.call(zones, function(z){ io.observe(z); });
+    }
+  })();
 
   // Compteurs animés
   (function(){
@@ -256,6 +312,7 @@
     return h < 1600 && total - h > 400;
   }
   function setMode(){
+    if (!section) return; // pas de démo Labo sur cette page
     var m = pageScrolls();
     if (m === scrollMode && section.dataset.mode) return;
     scrollMode = m; section.dataset.mode = m ? 'scroll' : 'auto';
